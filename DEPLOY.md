@@ -8,6 +8,9 @@ a button has moved.
 ## What you need
 - A free GitHub account and a free Render account (render.com).
 - The values from your server `.env` file: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `AUTH_REQUIRED=true`, `ORS_API_KEY`, and `ORS_BASE_URL=https://api.heigit.org/openrouteservice`.
+- Recommended: `SUPABASE_SERVICE_KEY` (Supabase Project Settings > API). With it, the server keeps a saved copy
+  of the map data in your own Supabase project, so the public Overpass servers being down no longer breaks the
+  app. Run `supabase/migrations/006_osm_places_mirror.sql` (in the app repo) in the Supabase SQL editor first.
 
 ## Steps
 1. **Keep secrets out of GitHub.** The included `.gitignore` already skips `.env`. Never upload that file.
@@ -29,5 +32,9 @@ a button has moved.
 
 ## Other limits to know
 - Places come from the public OpenStreetMap Overpass servers (free, shared). The server keeps results for 6 hours so it asks them rarely. If they are busy the app shows the last saved list for that area.
+- With `SUPABASE_SERVICE_KEY` set, the server additionally keeps every fetched place in the `osm_places` table in
+  your own Supabase project and reads that first. Render wiping the server disk on restart does not matter then:
+  the saved copy lives in Supabase. Fill your areas with `python -m app.refresh_mirror` from your computer now
+  and then (weekly / monthly). See README.md, "The saved copy of the map data".
 - OpenRouteService has its own free usage limits. Check your dashboard there.
 - `AUTH_REQUIRED=true` means only logged-in users can use the server. Keep it that way online.

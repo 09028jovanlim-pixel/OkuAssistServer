@@ -7,7 +7,8 @@ from .agent import run_agent
 from .auth import CurrentUser, get_current_user
 from .config import settings
 from .llm_anthropic import LlmError
-from .places_osm import PlacesError, nearby_places
+from .places_mirror import mirror_configured, nearby_places_with_mirror
+from .places_osm import PlacesError
 from .routing import RouteError, get_route
 from .schemas import (
     ChatRequest,
@@ -35,6 +36,7 @@ async def health() -> dict:
         "model": settings.llm_model,
         "llm_provider": settings.llm_provider,
         "routing_configured": bool(settings.ors_api_key),
+        "places_mirror_configured": mirror_configured(),
     }
 
 
@@ -65,9 +67,9 @@ async def places(
     include_unknown: bool = True,
     user: CurrentUser = Depends(get_current_user),
 ) -> dict:
-    """Real places near a point, from OpenStreetMap, with whatever accessibility facts the map has."""
+    """Real places near a point: the saved Supabase copy first, then OpenStreetMap live."""
     try:
-        return await nearby_places(lat, lng, radius, include_unknown)
+        return await nearby_places_with_mirror(lat, lng, radius, include_unknown)
     except PlacesError as e:
         raise HTTPException(status_code=e.status, detail=e.message)
 
