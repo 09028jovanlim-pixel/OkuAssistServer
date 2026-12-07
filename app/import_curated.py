@@ -24,7 +24,7 @@ import httpx
 from .config import settings
 
 DEFAULT_DIR = Path(__file__).resolve().parents[2] / "OkuAssist" / "supabase" / "migrations"
-FILES = ["007_curated_places_import.sql", "008_more_curated_places.sql"]
+FILES = ["007_curated_places_import.sql", "008_more_curated_places.sql", "009_oku_friendly_places.sql"]
 INSERT = re.compile(r"^insert into public\.curated_places \(([^)]*)\) values \((.*)\) on conflict", re.IGNORECASE)
 CHUNK = 200
 
