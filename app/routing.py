@@ -23,7 +23,9 @@ from .route_analysis import analyse_route, haversine_m
 
 log = logging.getLogger("oku.routing")
 
-MAX_STRAIGHT_LINE_M = 30_000
+# Routes are refused when the place is further than this straight-line distance.
+# 100 km covers cross-city trips (e.g. KL to Seremban) while stopping nonsense requests.
+MAX_STRAIGHT_LINE_M = 100_000
 # Values the wheelchair profile accepts for maximum_incline
 SLOPE_TO_INCLINE = {"gentle": 6, "moderate": 10, "any": "any"}
 
