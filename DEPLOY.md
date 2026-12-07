@@ -7,13 +7,13 @@ a button has moved.
 
 ## What you need
 - A free GitHub account and a free Render account (render.com).
-- The values from your server `.env` file: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `AUTH_REQUIRED=true`, `ORS_API_KEY`.
+- The values from your server `.env` file: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `AUTH_REQUIRED=true`, `ORS_API_KEY`, and `ORS_BASE_URL=https://api.heigit.org/openrouteservice`.
 
 ## Steps
 1. **Keep secrets out of GitHub.** The included `.gitignore` already skips `.env`. Never upload that file.
 2. Make a new **private** GitHub repository and upload the `OkuAssistServer` folder (VS Code: Source Control > Publish to GitHub).
 3. In Render: **New > Web Service**, pick your repository. Choose the **Docker** language/runtime (it finds the `Dockerfile`) and the **Free** instance type.
-4. Under **Environment**, add the four variables above one by one (name and value). Do not add quotes.
+4. Under **Environment**, add the five variables above one by one (name and value). Do not add quotes.
 5. Create the service. When the build finishes, Render shows a web address like `https://oku-assist.onrender.com`.
 6. Open `https://oku-assist.onrender.com/health` in a browser. You should see `"status":"ok"` and `"routing_configured":true`.
 7. In the **app** `.env` file, change the server line to that address, with `https` and no `/` at the end:
