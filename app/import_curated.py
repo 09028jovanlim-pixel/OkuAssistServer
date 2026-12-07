@@ -34,7 +34,8 @@ def _cfg(name: str) -> str:
 
 
 def split_values(text: str) -> list:
-    """Splits one VALUES list on commas that are outside single-quoted strings."""
+    """Splits one VALUES list on commas that are outside single-quoted strings.
+    Returns the values without their surrounding quotes ('' stays as one ')."""
     values, buf, in_str, i = [], [], False, 0
     while i < len(text):
         ch = text[i]
@@ -44,10 +45,12 @@ def split_values(text: str) -> list:
                     buf.append("'")
                     i += 2
                     continue
-                in_str = False
+                in_str = False  # closing quote: not part of the value
+                i += 1
+                continue
             buf.append(ch)
         elif ch == "'":
-            in_str = True
+            in_str = True  # opening quote: not part of the value
         elif ch == ",":
             values.append("".join(buf).strip())
             buf = []
@@ -70,8 +73,6 @@ def parse_file(path: Path) -> list:
         for col, value in zip(cols, raw):
             if value == "null":
                 row[col] = None
-            elif value.startswith("'"):
-                row[col] = value[1:-1]
             elif col in ("lat", "lng"):
                 row[col] = float(value)
             else:
@@ -124,10 +125,16 @@ async def main() -> int:
             done += len(chunk)
             print(f"  {done}/{len(rows)} saved")
 
+        # how many rows are in the table now?
+        r = await client.get(f"{url}/rest/v1/curated_places", params={"select": "id", "limit": "1"},
+                             headers={**headers, "Prefer": "count=exact"})
+        total = r.headers.get("content-range", "?").split("/")[-1]
+        total_msg = f" The curated_places table now holds {total} row(s)."
+
     if failed:
         print(f"\n{failed} row(s) failed; run the script again.")
         return 1
-    print(f"\nDone: {len(rows)} places are in the curated_places table.")
+    print(f"\nDone: {len(rows)} places imported.{total_msg}")
     return 0
 
 
