@@ -24,7 +24,7 @@ import httpx
 from .config import settings
 
 DEFAULT_DIR = Path(__file__).resolve().parents[2] / "OkuAssist" / "supabase" / "migrations"
-FILES = ["007_curated_places_import.sql", "008_more_curated_places.sql", "009_oku_friendly_places.sql"]
+FILES = ["007_curated_places_import.sql", "008_more_curated_places.sql", "009_oku_friendly_places.sql", "010_more_green_places.sql"]
 INSERT = re.compile(r"^insert into public\.curated_places \(([^)]*)\) values \((.*)\) on conflict", re.IGNORECASE)
 CHUNK = 200
 
@@ -100,6 +100,20 @@ async def main() -> int:
     if not rows:
         print("Nothing to import.")
         return 1
+
+    # Nominatim can return the same place as both a node and a way: keep one of each (name, spot)
+    seen_spots: set = set()
+    unique_rows = []
+    for row in rows:
+        spot = (str(row.get("name", "")).lower(), row.get("lat"), row.get("lng"))
+        if spot in seen_spots:
+            continue
+        seen_spots.add(spot)
+        unique_rows.append(row)
+    dropped = len(rows) - len(unique_rows)
+    rows = unique_rows
+    if dropped:
+        print(f"{dropped} duplicate row(s) in the files were skipped")
 
     headers = {"apikey": key, "Authorization": f"Bearer {key}", "Content-Type": "application/json"}
     async with httpx.AsyncClient(timeout=30, headers=headers) as client:
