@@ -91,9 +91,10 @@ async def create_message(system: str, messages: list[dict], tools: list[dict], t
         "max_tokens": settings.llm_max_tokens,
         "system": system,
         "messages": messages,
-        "tools": tools,
         "temperature": 0.2,
     }
+    if tools:
+        body["tools"] = tools  # some services refuse an empty tool list
     try:
         async with httpx.AsyncClient(timeout=settings.llm_timeout_seconds, transport=transport) as client:
             r = await client.post(url, json=body, headers=headers)

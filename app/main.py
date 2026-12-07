@@ -9,7 +9,16 @@ from .config import settings
 from .llm_anthropic import LlmError
 from .places_osm import PlacesError, nearby_places
 from .routing import RouteError, get_route
-from .schemas import ChatRequest, ChatResponse, PlacesResponse, RouteRequest, RouteResponse
+from .schemas import (
+    ChatRequest,
+    ChatResponse,
+    DescribeRequest,
+    DescribeResponse,
+    PlacesResponse,
+    RouteRequest,
+    RouteResponse,
+)
+from .vision import describe_photo
 
 logging.basicConfig(level=logging.INFO)
 log = logging.getLogger("oku")
@@ -82,3 +91,21 @@ async def chat(req: ChatRequest, user: CurrentUser = Depends(get_current_user)) 
             detail=f"The AI model returned an error ({e.status_code}). "
             "Check LLM_MODEL, and that the model supports tool calling.",
         )
+
+
+@app.post("/describe", response_model=DescribeResponse)
+async def describe(req: DescribeRequest, user: CurrentUser = Depends(get_current_user)) -> DescribeResponse:
+    """Describes a photo for the user. The photo is not stored."""
+    try:
+        text = await describe_photo(
+            req.image_base64,
+            req.media_type,
+            req.profile.name,
+            req.profile.disabilities,
+            req.profile.needs,
+            req.question,
+            user.id,
+        )
+        return DescribeResponse(description=text)
+    except LlmError as e:
+        raise HTTPException(status_code=e.status, detail=e.message)

@@ -76,6 +76,19 @@ class ChatResponse(BaseModel):
     actions: list[Action] = Field(default_factory=list)
 
 
+class DescribeRequest(BaseModel):
+    """A photo to describe. The app shrinks it first; the server checks it again."""
+
+    image_base64: str = Field(min_length=100, max_length=8_000_000)
+    media_type: Literal["image/jpeg", "image/png", "image/webp"] = "image/jpeg"
+    profile: ProfileIn = Field(default_factory=ProfileIn)
+    question: str | None = Field(default=None, max_length=300)
+
+
+class DescribeResponse(BaseModel):
+    description: str
+
+
 # ---------------- routes ----------------
 
 
